@@ -157,7 +157,9 @@ private fun Behandling.getBehandlingstid(): Int {
     if (this.avsluttetAvSaksbehandlerDate == null) error("Behandling is not finished")
     val type = Type.of(this.typeId)
     return when (type) {
-        KLAGE, OMGJOERINGSKRAV, BEGJAERING_OM_GJENOPPTAK_FOER_2027, BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET, Type.ANKE_ETTER_2027 -> {
+        KLAGE, OMGJOERINGSKRAV, BEGJAERING_OM_GJENOPPTAK_FOER_2027, BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET,
+        Type.BEGJAERING_OM_GJENOPPTAK_ETTER_2027, Type.ANKE_ETTER_2027,
+        -> {
             ChronoUnit.DAYS.between(this.mottattKlageinstans, this.avsluttetAvSaksbehandlerDate).toInt()
         }
 
