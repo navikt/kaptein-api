@@ -14,8 +14,13 @@ import no.nav.klage.domain.BehandlingerActiveResponseView
 import no.nav.klage.domain.BehandlingerFinishedResponseView
 import no.nav.klage.domain.TRBehandlingerActiveResponseView
 import no.nav.klage.domain.TRBehandlingerFinishedResponseView
-import no.nav.klage.kodeverk.Type
+import no.nav.klage.kodeverk.Type.ANKE_ETTER_2027
+import no.nav.klage.kodeverk.Type.ANKE_FOER_2027
+import no.nav.klage.kodeverk.Type.ANKE_I_TRYGDERETTEN_ETTER_2027
+import no.nav.klage.kodeverk.Type.ANKE_I_TRYGDERETTEN_FOER_2027
+import no.nav.klage.kodeverk.Type.BEGJAERING_OM_GJENOPPTAK_ETTER_2027
 import no.nav.klage.kodeverk.Type.BEGJAERING_OM_GJENOPPTAK_FOER_2027
+import no.nav.klage.kodeverk.Type.BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_ETTER_2027
 import no.nav.klage.kodeverk.Type.BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_FOER_2027
 import no.nav.klage.kodeverk.Type.BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET
 import no.nav.klage.kodeverk.Type.KLAGE
@@ -31,7 +36,6 @@ import no.nav.klage.service.getTRBehandlingListLedige
 import no.nav.klage.service.getTRBehandlingListTildelte
 
 fun Application.configureRouting() {
-    // TODO: Routes for new anke types
     routing {
         route("/api.json") {
             openApi()
@@ -42,214 +46,433 @@ fun Application.configureRouting() {
         }
 
         authenticate(AZURE_AUTH) {
-            get(path = "/klager/ledige", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerActiveResponseView>()
+            get(
+                path = "/klager/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListLedige(KLAGE))
+                },
+            ) {
+                call.respond(getBehandlingListLedige(type = KLAGE))
             }
 
-            get(path = "/anker/ledige", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerActiveResponseView>()
+            get(
+                path = "/anker/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListLedige(Type.ANKE_FOER_2027))
+                },
+            ) {
+                call.respond(getBehandlingListLedige(type = ANKE_FOER_2027))
             }
 
-            get(path = "/behandlinger-etter-tr-opphevet/ledige", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerActiveResponseView>()
+            get(
+                path = "/anker-etter-2027/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListLedige(BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET))
+                },
+            ) {
+                call.respond(getBehandlingListLedige(type = ANKE_ETTER_2027))
             }
 
-            get(path = "/omgjoeringskrav/ledige", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerActiveResponseView>()
+            get(
+                path = "/behandlinger-etter-tr-opphevet/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListLedige(OMGJOERINGSKRAV))
+                },
+            ) {
+                call.respond(getBehandlingListLedige(type = BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET))
             }
 
-            get(path = "/anker-i-tr/ledige", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<TRBehandlingerActiveResponseView>()
+            get(
+                path = "/omgjoeringskrav/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getTRBehandlingListLedige(type = Type.ANKE_I_TRYGDERETTEN_FOER_2027))
+                },
+            ) {
+                call.respond(getBehandlingListLedige(type = OMGJOERINGSKRAV))
             }
 
-            get(path = "/begjaeringer-om-gjenopptak/ledige", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerActiveResponseView>()
+            get(
+                path = "/anker-i-tr/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
+                },
+            ) {
+                call.respond(getTRBehandlingListLedige(type = ANKE_I_TRYGDERETTEN_FOER_2027))
+            }
+
+            get(
+                path = "/anker-i-tr-etter-2027/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerActiveResponseView>()
+                        }
+                    }
+                },
+            ) {
+                call.respond(getTRBehandlingListLedige(type = ANKE_I_TRYGDERETTEN_ETTER_2027))
+            }
+
+            get(
+                path = "/begjaeringer-om-gjenopptak/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
+                    }
+                },
+            ) {
                 call.respond(getBehandlingListLedige(type = BEGJAERING_OM_GJENOPPTAK_FOER_2027))
             }
 
-            get(path = "/begjaeringer-om-gjenopptak-i-tr/ledige", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<TRBehandlingerActiveResponseView>()
+            get(
+                path = "/begjaeringer-om-gjenopptak-etter-2027/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
+                },
+            ) {
+                call.respond(getBehandlingListLedige(type = BEGJAERING_OM_GJENOPPTAK_ETTER_2027))
+            }
+
+            get(
+                path = "/begjaeringer-om-gjenopptak-i-tr/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerActiveResponseView>()
+                        }
+                    }
+                },
+            ) {
                 call.respond(getTRBehandlingListLedige(type = BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_FOER_2027))
             }
 
-            get(path = "/klager/tildelte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerActiveResponseView>()
+            get(
+                path = "/begjaeringer-om-gjenopptak-i-tr-etter-2027/ledige",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
+                },
+            ) {
+                call.respond(getTRBehandlingListLedige(type = BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_ETTER_2027))
+            }
+
+            get(
+                path = "/klager/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
+                    }
+                },
+            ) {
                 call.respond(getBehandlingListTildelte(KLAGE))
             }
 
-            get(path = "/anker/tildelte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerActiveResponseView>()
+            get(
+                path = "/anker/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListTildelte(Type.ANKE_FOER_2027))
+                },
+            ) {
+                call.respond(getBehandlingListTildelte(type = ANKE_FOER_2027))
             }
 
-            get(path = "/behandlinger-etter-tr-opphevet/tildelte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerActiveResponseView>()
+            get(
+                path = "/anker-etter-2027/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListTildelte(BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET))
+                },
+            ) {
+                call.respond(getBehandlingListTildelte(type = ANKE_ETTER_2027))
             }
 
-            get(path = "/omgjoeringskrav/tildelte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerActiveResponseView>()
+            get(
+                path = "/behandlinger-etter-tr-opphevet/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListTildelte(OMGJOERINGSKRAV))
+                },
+            ) {
+                call.respond(getBehandlingListTildelte(type = BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET))
             }
 
-            get(path = "/anker-i-tr/tildelte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<TRBehandlingerActiveResponseView>()
+            get(
+                path = "/omgjoeringskrav/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getTRBehandlingListTildelte(type = Type.ANKE_I_TRYGDERETTEN_FOER_2027))
+                },
+            ) {
+                call.respond(getBehandlingListTildelte(type = OMGJOERINGSKRAV))
             }
 
-            get(path = "/begjaeringer-om-gjenopptak/tildelte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerActiveResponseView>()
+            get(
+                path = "/anker-i-tr/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
+                },
+            ) {
+                call.respond(getTRBehandlingListTildelte(type = ANKE_I_TRYGDERETTEN_FOER_2027))
+            }
+
+            get(
+                path = "/anker-i-tr-etter-2027/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerActiveResponseView>()
+                        }
+                    }
+                },
+            ) {
+                call.respond(getTRBehandlingListTildelte(type = ANKE_I_TRYGDERETTEN_ETTER_2027))
+            }
+
+            get(
+                path = "/begjaeringer-om-gjenopptak/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
+                    }
+                },
+            ) {
                 call.respond(getBehandlingListTildelte(type = BEGJAERING_OM_GJENOPPTAK_FOER_2027))
             }
 
-            get(path = "/begjaeringer-om-gjenopptak-i-tr/tildelte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<TRBehandlingerActiveResponseView>()
+            get(
+                path = "/begjaeringer-om-gjenopptak-etter-2027/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
+                },
+            ) {
+                call.respond(getBehandlingListTildelte(type = BEGJAERING_OM_GJENOPPTAK_ETTER_2027))
+            }
+
+            get(
+                path = "/begjaeringer-om-gjenopptak-i-tr/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerActiveResponseView>()
+                        }
+                    }
+                },
+            ) {
                 call.respond(getTRBehandlingListTildelte(type = BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_FOER_2027))
             }
 
-            get(path = "/klager/ferdigstilte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerFinishedResponseView>()
+            get(
+                path = "/begjaeringer-om-gjenopptak-i-tr-etter-2027/tildelte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerActiveResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListFerdigstilte(KLAGE))
+                },
+            ) {
+                call.respond(getTRBehandlingListTildelte(type = BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_ETTER_2027))
             }
 
-            get(path = "/anker/ferdigstilte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerFinishedResponseView>()
+            get(
+                path = "/klager/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerFinishedResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListFerdigstilte(Type.ANKE_FOER_2027))
+                },
+            ) {
+                call.respond(getBehandlingListFerdigstilte(type = KLAGE))
             }
 
-            get(path = "/behandlinger-etter-tr-opphevet/ferdigstilte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerFinishedResponseView>()
+            get(
+                path = "/anker/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerFinishedResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListFerdigstilte(BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET))
+                },
+            ) {
+                call.respond(getBehandlingListFerdigstilte(type = ANKE_FOER_2027))
             }
 
-            get(path = "/omgjoeringskrav/ferdigstilte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerFinishedResponseView>()
+            get(
+                path = "/anker-etter-2027/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerFinishedResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getBehandlingListFerdigstilte(OMGJOERINGSKRAV))
+                },
+            ) {
+                call.respond(getBehandlingListFerdigstilte(type = ANKE_ETTER_2027))
             }
 
-            get(path = "/anker-i-tr/ferdigstilte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<TRBehandlingerFinishedResponseView>()
+            get(
+                path = "/behandlinger-etter-tr-opphevet/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerFinishedResponseView>()
+                        }
                     }
-                }
-            }) {
-                call.respond(getTRBehandlingListFerdigstilte(type = Type.ANKE_I_TRYGDERETTEN_FOER_2027))
+                },
+            ) {
+                call.respond(getBehandlingListFerdigstilte(type = BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET))
             }
 
-            get(path = "/begjaeringer-om-gjenopptak/ferdigstilte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<BehandlingerFinishedResponseView>()
+            get(
+                path = "/omgjoeringskrav/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerFinishedResponseView>()
+                        }
                     }
-                }
-            }) {
+                },
+            ) {
+                call.respond(getBehandlingListFerdigstilte(type = OMGJOERINGSKRAV))
+            }
+
+            get(
+                path = "/anker-i-tr/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerFinishedResponseView>()
+                        }
+                    }
+                },
+            ) {
+                call.respond(getTRBehandlingListFerdigstilte(type = ANKE_I_TRYGDERETTEN_FOER_2027))
+            }
+
+            get(
+                path = "/anker-i-tr-etter-2027/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerFinishedResponseView>()
+                        }
+                    }
+                },
+            ) {
+                call.respond(getTRBehandlingListFerdigstilte(type = ANKE_I_TRYGDERETTEN_ETTER_2027))
+            }
+
+            get(
+                path = "/begjaeringer-om-gjenopptak/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerFinishedResponseView>()
+                        }
+                    }
+                },
+            ) {
                 call.respond(getBehandlingListFerdigstilte(type = BEGJAERING_OM_GJENOPPTAK_FOER_2027))
             }
 
-            get(path = "/begjaeringer-om-gjenopptak-i-tr/ferdigstilte", builder = {
-                response {
-                    HttpStatusCode.OK to {
-                        body<TRBehandlingerFinishedResponseView>()
+            get(
+                path = "/begjaeringer-om-gjenopptak-etter-2027/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<BehandlingerFinishedResponseView>()
+                        }
                     }
-                }
-            }) {
+                },
+            ) {
+                call.respond(getBehandlingListFerdigstilte(type = BEGJAERING_OM_GJENOPPTAK_ETTER_2027))
+            }
+
+            get(
+                path = "/begjaeringer-om-gjenopptak-i-tr/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerFinishedResponseView>()
+                        }
+                    }
+                },
+            ) {
                 call.respond(getTRBehandlingListFerdigstilte(type = BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_FOER_2027))
+            }
+
+            get(
+                path = "/begjaeringer-om-gjenopptak-i-tr-etter-2027/ferdigstilte",
+                builder = {
+                    response {
+                        HttpStatusCode.OK to {
+                            body<TRBehandlingerFinishedResponseView>()
+                        }
+                    }
+                },
+            ) {
+                call.respond(getTRBehandlingListFerdigstilte(type = BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_ETTER_2027))
             }
         }
 
