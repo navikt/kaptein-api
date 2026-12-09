@@ -157,11 +157,13 @@ private fun Behandling.getBehandlingstid(): Int {
     if (this.avsluttetAvSaksbehandlerDate == null) error("Behandling is not finished")
     val type = Type.of(this.typeId)
     return when (type) {
-        KLAGE, OMGJOERINGSKRAV, BEGJAERING_OM_GJENOPPTAK_FOER_2027, BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET -> {
+        KLAGE, OMGJOERINGSKRAV, BEGJAERING_OM_GJENOPPTAK_FOER_2027, BEHANDLING_ETTER_TRYGDERETTEN_OPPHEVET, Type.ANKE_ETTER_2027 -> {
             ChronoUnit.DAYS.between(this.mottattKlageinstans, this.avsluttetAvSaksbehandlerDate).toInt()
         }
 
-        Type.ANKE_I_TRYGDERETTEN_FOER_2027, BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_FOER_2027 -> {
+        Type.ANKE_I_TRYGDERETTEN_FOER_2027, BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_FOER_2027, Type.ANKE_I_TRYGDERETTEN_ETTER_2027,
+        Type.BEGJAERING_OM_GJENOPPTAK_I_TRYGDERETTEN_ETTER_2027,
+        -> {
             val endDate = this.kjennelseMottatt?.toLocalDate() ?: this.avsluttetAvSaksbehandlerDate
             ChronoUnit.DAYS.between(this.sendtTilTrygderetten!!.toLocalDate(), endDate).toInt()
         }
@@ -171,7 +173,6 @@ private fun Behandling.getBehandlingstid(): Int {
             ChronoUnit.DAYS.between(startDate, this.avsluttetAvSaksbehandlerDate).toInt()
         }
 
-        // TODO: Implementer støtte for "Etter 2027"-typene
         else -> {
             error("Behandling type is not implemented.")
         }
