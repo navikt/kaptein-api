@@ -528,7 +528,7 @@ private fun Route.behandlingDeletion() {
         path = "/behandlinger/{behandlingId}",
         builder = {
             description =
-                "Fjerner behandlingen fra minnet i denne Kaptein-instansen. En Kafka-oppdatering eller omstart kan legge den tilbake."
+                "Fjerner behandlingen fra minnet i denne Kaptein-instansen."
             request {
                 pathParameter<UUID>("behandlingId")
             }
@@ -543,7 +543,7 @@ private fun Route.behandlingDeletion() {
         val rawId = call.parameters["behandlingId"].orEmpty()
         val id =
             try {
-                UUID.fromString(rawId).takeIf { it.toString().equals(other = rawId, ignoreCase = true) }
+                UUID.fromString(rawId)
             } catch (_: IllegalArgumentException) {
                 null
             }

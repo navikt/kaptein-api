@@ -84,7 +84,7 @@ class BehandlingDeletionTest {
     fun `returns bad request for invalid UUID`() =
         deletionTest("dev-gcp") {
             val response =
-                client.delete("$DELETION_PATH/1-1-1-1-1") {
+                client.delete("$DELETION_PATH/not-a-uuid") {
                     header(key = HttpHeaders.Authorization, value = "Bearer $VALID_TOKEN")
                 }
 
