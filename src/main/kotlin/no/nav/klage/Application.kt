@@ -68,7 +68,7 @@ fun Application.module() {
     configureAuthentication()
 
     log.debug("configuring routing")
-    configureRouting()
+    configureRouting(naisClusterName = System.getenv("NAIS_CLUSTER_NAME"))
 
     if (isProductionMode) {
         // first start kafka listener to be ready to consume messages as soon as possible

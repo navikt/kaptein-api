@@ -66,6 +66,11 @@ object BehandlingRepository {
         }
     }
 
+    fun removeBehandling(id: UUID): Boolean =
+        lock.write {
+            behandlingSet.remove(id) != null
+        }
+
     fun setReady() {
         isReady = true
     }

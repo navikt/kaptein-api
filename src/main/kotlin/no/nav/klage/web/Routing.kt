@@ -1,13 +1,18 @@
 package no.nav.klage.web
 
+import com.fasterxml.jackson.module.kotlin.jacksonObjectMapper
+import io.github.smiley4.ktoropenapi.delete
 import io.github.smiley4.ktoropenapi.get
 import io.github.smiley4.ktoropenapi.openApi
 import io.github.smiley4.ktorswaggerui.swaggerUI
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.Application
+import io.ktor.server.application.ApplicationCall
 import io.ktor.server.auth.authenticate
 import io.ktor.server.response.respond
 import io.ktor.server.response.respondText
+import io.ktor.server.routing.Route
 import io.ktor.server.routing.route
 import io.ktor.server.routing.routing
 import no.nav.klage.domain.BehandlingerActiveResponseView
@@ -34,8 +39,11 @@ import no.nav.klage.service.getBehandlingListTildelte
 import no.nav.klage.service.getTRBehandlingListFerdigstilte
 import no.nav.klage.service.getTRBehandlingListLedige
 import no.nav.klage.service.getTRBehandlingListTildelte
+import java.util.UUID
 
-fun Application.configureRouting() {
+private val problemMapper = jacksonObjectMapper()
+
+fun Application.configureRouting(naisClusterName: String? = null) {
     routing {
         route("/api.json") {
             openApi()
@@ -46,6 +54,10 @@ fun Application.configureRouting() {
         }
 
         authenticate(AZURE_AUTH) {
+            if (naisClusterName == "dev-gcp") {
+                behandlingDeletion()
+            }
+
             get(
                 path = "/klager/ledige",
                 builder = {
@@ -509,4 +521,56 @@ fun Application.configureRouting() {
             )
         }
     }
+}
+
+private fun Route.behandlingDeletion() {
+    delete(
+        path = "/behandlinger/{behandlingId}",
+        builder = {
+            description =
+                "Fjerner behandlingen fra minnet i denne Kaptein-instansen. En Kafka-oppdatering eller omstart kan legge den tilbake."
+            request {
+                pathParameter<UUID>("behandlingId")
+            }
+            response {
+                HttpStatusCode.NoContent to {}
+                HttpStatusCode.BadRequest to { description = "Ugyldig behandlings-ID" }
+                HttpStatusCode.Unauthorized to { description = "Ikke autentisert" }
+                HttpStatusCode.NotFound to { description = "Fant ikke behandlingen" }
+            }
+        },
+    ) {
+        val rawId = call.parameters["behandlingId"].orEmpty()
+        val id =
+            try {
+                UUID.fromString(rawId).takeIf { it.toString().equals(other = rawId, ignoreCase = true) }
+            } catch (_: IllegalArgumentException) {
+                null
+            }
+        when {
+            id == null -> {
+                call.respondDeletionProblem(status = HttpStatusCode.BadRequest, detail = "Ugyldig behandlings-ID")
+            }
+
+            !BehandlingRepository.removeBehandling(id) -> {
+                call.respondDeletionProblem(status = HttpStatusCode.NotFound, detail = "Fant ikke behandlingen")
+            }
+
+            else -> {
+                call.respond(HttpStatusCode.NoContent)
+            }
+        }
+    }
+}
+
+private suspend fun ApplicationCall.respondDeletionProblem(
+    status: HttpStatusCode,
+    detail: String,
+) {
+    val problem = mapOf("type" to "about:blank", "title" to status.description, "status" to status.value, "detail" to detail)
+    respondText(
+        text = problemMapper.writeValueAsString(problem),
+        contentType = ContentType.parse("application/problem+json"),
+        status = status,
+    )
 }
