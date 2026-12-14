@@ -4,6 +4,7 @@ externalHosts:
   - host: login.microsoftonline.com
 inboundApplications:
   - application: kaptein
+  - application: kabal-api
 
 tenant: trygdeetaten.no
 
