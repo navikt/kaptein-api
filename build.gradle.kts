@@ -35,6 +35,7 @@ dependencies {
     implementation(libs.smiley4.swagger.ui)
     implementation(libs.smiley4.schema.kenerator.core)
     implementation(libs.smiley4.schema.kenerator.reflection)
+    implementation(libs.smiley4.schema.kenerator.serialization)
     implementation(libs.smiley4.schema.kenerator.swagger)
     implementation(libs.logback.classic)
     implementation(libs.ktor.server.config.yaml)
