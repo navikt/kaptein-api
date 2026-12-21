@@ -27,7 +27,6 @@ dependencies {
     implementation(libs.ktor.client.core)
     implementation(libs.ktor.client.cio)
     implementation(libs.ktor.server.websockets)
-    implementation(libs.ktor.server.openapi)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.compression)
     implementation(libs.ktor.server.auth)
@@ -60,6 +59,15 @@ dependencies {
     testImplementation(libs.junit.jupiter)
     testImplementation(libs.assertj.core)
     testRuntimeOnly(libs.junit.platform.launcher)
+
+    constraints {
+        // CVE-2026-108106, CVE-2026-93451. Kan fjernes når kafka-clients drar inn snappy-java 1.1.10.9 eller nyere.
+        implementation("org.xerial.snappy:snappy-java:1.1.10.12")
+        // CVE-2026-106451. Kan fjernes når kafka-clients drar inn lz4-java 1.11.4 eller nyere.
+        implementation("at.yawk.lz4:lz4-java:1.11.4")
+        // CVE-2026-102554. Kan fjernes når smiley4 ktor-openapi (via swagger-core) drar inn guava 33.7.2 eller nyere.
+        implementation("com.google.guava:guava:33.7.2-jre")
+    }
 }
 
 tasks.withType<Test> {
