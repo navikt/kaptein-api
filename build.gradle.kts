@@ -67,6 +67,8 @@ dependencies {
         implementation("at.yawk.lz4:lz4-java:1.11.4")
         // CVE-2026-102554. Kan fjernes når smiley4 ktor-openapi (via swagger-core) drar inn guava 33.7.2 eller nyere.
         implementation("com.google.guava:guava:33.7.2-jre")
+        // CVE-2025-66453. Kan fjernes når smiley4 ktor-openapi (via swagger-parser/json-schema-core) drar inn rhino 1.7.14.1 eller nyere.
+        implementation("org.mozilla:rhino:1.7.15.1")
     }
 }
 
