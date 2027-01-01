@@ -64,7 +64,7 @@ dependencies {
         // CVE-2026-108106, CVE-2026-93451. Kan fjernes når kafka-clients drar inn snappy-java 1.1.10.9 eller nyere.
         implementation("org.xerial.snappy:snappy-java:1.1.10.13")
         // CVE-2026-106451. Kan fjernes når kafka-clients drar inn lz4-java 1.11.4 eller nyere.
-        implementation("at.yawk.lz4:lz4-java:1.17.0")
+        implementation("at.yawk.lz4:lz4-java:1.17.1")
         // CVE-2026-102554. Kan fjernes når smiley4 ktor-openapi (via swagger-core) drar inn guava 33.7.2 eller nyere.
         implementation("com.google.guava:guava:33.8.0-jre")
         // CVE-2025-66453. Kan fjernes når smiley4 ktor-openapi (via swagger-parser/json-schema-core) drar inn rhino 1.7.14.1 eller nyere.
